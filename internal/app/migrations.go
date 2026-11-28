@@ -37,6 +37,7 @@ var migrations = []migration{
 	{28, "quotes in the reading journal", migrateJournalQuotes},
 	{29, "Hardcover journal baselines", migrateJournalBaselines},
 	{30, "followed series and discoveries", migrateSeriesFollows},
+	{31, "Hardcover progress preference overrides", migrateHardcoverProgressOverrides},
 }
 
 func migrateBaseline(tx *sql.Tx) error {
@@ -554,5 +555,10 @@ CREATE TABLE series_discoveries (
  resolved_at TEXT NOT NULL DEFAULT '', version INTEGER NOT NULL DEFAULT 1,
  PRIMARY KEY(series_id, hardcover_book_id)
 );`)
+	return err
+}
+
+func migrateHardcoverProgressOverrides(tx *sql.Tx) error {
+	_, err := tx.Exec(`ALTER TABLE book_hardcover ADD COLUMN progress_sync_override INTEGER NOT NULL DEFAULT 0 CHECK(progress_sync_override IN (0,1))`)
 	return err
 }

@@ -144,9 +144,11 @@ type Preferences struct {
 	HardcoverCovers bool `json:"hardcover_covers,omitempty"`
 	// HardcoverSyncPull and HardcoverSyncPush are the sync center's switches:
 	// the check for changes needs pull, and offers to send need push. Off by default.
-	HardcoverSyncPull bool `json:"hardcover_sync_pull,omitempty"`
-	HardcoverSyncPush bool `json:"hardcover_sync_push,omitempty"`
-	HardcoverRating   bool `json:"hardcover_rating,omitempty"`
+	// HardcoverProgressSync is the default for linked books without an override.
+	HardcoverProgressSync bool `json:"hardcover_progress_sync,omitempty"`
+	HardcoverSyncPull     bool `json:"hardcover_sync_pull,omitempty"`
+	HardcoverSyncPush     bool `json:"hardcover_sync_push,omitempty"`
+	HardcoverRating       bool `json:"hardcover_rating,omitempty"`
 	// ReadingGoal is the number of books to finish this year; 0 means no goal.
 	ReadingGoal int `json:"reading_goal,omitempty"`
 	// ProgressHistory keeps a dated checkpoint with each progress update. Off

@@ -1,7 +1,7 @@
 {{template "top" .}}
 <header class="page-heading"><div>
   <h1>Hardcover</h1>
-  <p>An optional connection to your own account. Everything here is something you press: nothing runs on a page load or a timer, and nothing changes a book without a preview.</p>
+  <p>An optional connection to your own account. Everything here is something you press: nothing runs on a page load or a timer, and progress is sent when you save it if you enable that choice below.</p>
 </div></header>
 {{with .Banner}}
 <div class="notice error" role="alert" data-kind="{{.Kind}}">{{.Message}}{{if .Link}} <a href="https://hardcover.app/account/api" rel="noreferrer">Hardcover API settings</a>.{{end}}</div>
@@ -30,7 +30,8 @@
     {{template "fields" .}}
     <label class="checkbox"><input type="checkbox" name="pull" {{if .SyncPull}}checked{{end}}> Check Hardcover for changes (read your library)</label>
     <label class="checkbox"><input type="checkbox" name="push" {{if .SyncPush}}checked{{end}}> Offer to send local changes to Hardcover</label>
-    <p class="muted"><small>Both are off by default. Progress is a third choice made per book, on its page{{if .ProgressBooks}}; {{.ProgressBooks}} book(s) have it on{{end}}.</small></p>
+    <label class="checkbox"><input type="checkbox" name="progress" {{if .ProgressDefault}}checked{{end}}> Also update Hardcover when I save progress</label>
+    <p class="muted"><small>This progress default applies to all linked books, including books linked later. Override it on each book’s page, or choose “Use default” there to follow this setting again. Existing opt-ins stay on. {{.ProgressBooks}} linked book(s) currently have progress updates on. Saving these switches sends nothing.</small></p>
     <button class="button small">Save switches</button>
   </form>
   <form method="post" action="/hardcover/check" class="stack">

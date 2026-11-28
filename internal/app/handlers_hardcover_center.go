@@ -10,6 +10,7 @@ import (
 
 // centerData is what the sync center shows beyond the connection test.
 func (a *App) centerData(data page, prefs Preferences) error {
+	data["ProgressDefault"] = prefs.HardcoverProgressSync
 	data["SyncPull"], data["SyncPush"] = prefs.HardcoverSyncPull, prefs.HardcoverSyncPush
 	history, err := readMeta(a.store.DB, hardcoverHistoryKey, []hcHistoryEntry{})
 	if err != nil {
@@ -23,7 +24,7 @@ func (a *App) centerData(data page, prefs Preferences) error {
 	data["Since"] = since
 	var optedIn int
 	var unlinkedN int
-	if err = a.store.DB.QueryRow("SELECT (SELECT count(*) FROM book_hardcover WHERE progress_sync=1),(SELECT count(*) FROM books b WHERE b.reading_status IN ('to-read','reading','read','abandoned') AND NOT EXISTS (SELECT 1 FROM book_hardcover h WHERE h.book_id=b.id))").Scan(&optedIn, &unlinkedN); err != nil {
+	if err = a.store.DB.QueryRow("SELECT (SELECT count(*) FROM book_hardcover WHERE progress_sync=1 OR (progress_sync_override=0 AND ?)),(SELECT count(*) FROM books b WHERE b.reading_status IN ('to-read','reading','read','abandoned') AND NOT EXISTS (SELECT 1 FROM book_hardcover h WHERE h.book_id=b.id))", prefs.HardcoverProgressSync).Scan(&optedIn, &unlinkedN); err != nil {
 		return err
 	}
 	data["ProgressBooks"], data["UnlinkedCount"] = optedIn, unlinkedN
@@ -79,6 +80,7 @@ func (a *App) hardcoverSwitches(w http.ResponseWriter, r *http.Request) error {
 			return err
 		}
 		prefs.HardcoverSyncPull, prefs.HardcoverSyncPush = r.FormValue("pull") != "", r.FormValue("push") != ""
+		prefs.HardcoverProgressSync = r.FormValue("progress") != ""
 		if err = setMeta(tx, "preferences", prefs); err != nil {
 			return err
 		}

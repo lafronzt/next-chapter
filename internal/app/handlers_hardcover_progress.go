@@ -70,7 +70,7 @@ func (a *App) hardcoverProgressSync(w http.ResponseWriter, r *http.Request) erro
 		if err := current(tx, r); err != nil {
 			return err
 		}
-		res, err := tx.Exec("UPDATE book_hardcover SET progress_sync=? WHERE book_id=?", r.FormValue("enabled") == "1", id)
+		res, err := tx.Exec("UPDATE book_hardcover SET progress_sync=?,progress_sync_override=? WHERE book_id=?", r.FormValue("enabled") == "1" && r.FormValue("use_default") != "1", r.FormValue("use_default") != "1", id)
 		if err != nil {
 			return err
 		}
@@ -90,7 +90,11 @@ func (a *App) hardcoverProgressSync(w http.ResponseWriter, r *http.Request) erro
 // local save stands whatever happens here. It returns a notice key, or "".
 func (a *App) pushProgress(ctx context.Context, bookID int64) string {
 	link, err := getBookLink(a.store.DB, bookID)
-	if err != nil || link == nil || !link.ProgressSync || a.hardcoverReady() != nil {
+	if err != nil || link == nil || a.hardcoverReady() != nil {
+		return ""
+	}
+	prefs, err := readMeta(a.store.DB, "preferences", defaultPreferences)
+	if err != nil || !link.progressSyncEnabled(prefs.HardcoverProgressSync) {
 		return ""
 	}
 	acct, err := loadHardcoverLink(a.store.DB)
