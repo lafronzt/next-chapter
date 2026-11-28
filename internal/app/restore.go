@@ -68,7 +68,7 @@ const (
 	// maxRestoreSchema is the newest export this build can restore. A test
 	// fails when a migration is added, so the restore code is checked against
 	// the new schema before this is raised.
-	maxRestoreSchema      = 30
+	maxRestoreSchema      = 31
 	maxRestoreFollows     = 1000
 	maxRestoreDiscoveries = 200_000
 	maxRestoreUpload      = 10_000_000
@@ -623,7 +623,7 @@ func restoreExport(q queryer, f exportFile) (restorePlan, error) {
 		return result, err
 	}
 	for _, l := range f.HardcoverBooks {
-		if _, err = q.Exec("INSERT INTO book_hardcover(book_id,hardcover_book_id,hardcover_edition_id,slug,linked_at,progress_sync) VALUES(?,?,?,?,?,?)", newID[l.BookID], l.HardcoverBookID, l.EditionID, l.Slug, l.LinkedAt, l.ProgressSync); err != nil {
+		if _, err = q.Exec("INSERT INTO book_hardcover(book_id,hardcover_book_id,hardcover_edition_id,slug,linked_at,progress_sync,progress_sync_override) VALUES(?,?,?,?,?,?,?)", newID[l.BookID], l.HardcoverBookID, l.EditionID, l.Slug, l.LinkedAt, l.ProgressSync, l.ProgressSyncOverride); err != nil {
 			return result, err
 		}
 	}

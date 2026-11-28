@@ -32,7 +32,7 @@
       </form>
       {{if and (eq .Book.ProgressUnit "seconds") (not .Book.AudioSeconds)}}<p class="muted progress-hint"><small><a href="/books/{{.Book.ID}}/edit#audio_duration">Add the total audio duration in Edit details</a> to show a percentage.</small></p>{{end}}
       {{if and .HardcoverReady .HardcoverLink}}
-      <p class="muted sync-caption">{{if .HardcoverLink.ProgressSync}}Progress sends to Hardcover when you save.{{else}}Progress saves here only.{{end}} <a href="#hardcover">Sync options</a></p>
+      <p class="muted sync-caption">{{if .HardcoverProgressSync}}Progress sends to Hardcover when you save.{{else}}Progress saves here only.{{end}} <a href="#hardcover">Sync options</a></p>
       {{end}}
     </div>
     {{end}}
@@ -236,14 +236,15 @@
       </form>
       {{if eq .Book.Status "reading"}}<p class="muted"><small>Send Reading first if Hardcover has no read in progress.</small></p>{{end}}
     </div>
-    {{if eq .Book.Status "reading"}}
     <div class="hc-book-action">
       <h3>Progress</h3>
-      <p>{{if .HardcoverLink.ProgressSync}}Your progress saves also update Hardcover.{{else}}Progress is saved only in this library.{{end}}</p>
+      <p>{{if .HardcoverProgressSync}}Your progress saves also update Hardcover.{{else}}Progress is saved only in this library.{{end}}</p>
       <form method="post" action="/books/{{.Book.ID}}/hardcover/progress-sync" class="hc-progress-choice">
         {{template "fields" .}}
-        <label class="checkbox"><input type="checkbox" name="enabled" value="1" {{if .HardcoverLink.ProgressSync}}checked{{end}}> Also update Hardcover when I save progress</label>
+        <label class="checkbox"><input type="checkbox" name="enabled" value="1" {{if .HardcoverProgressSync}}checked{{end}}> Also update Hardcover when I save progress</label>
+        <p class="muted"><small>{{if or .HardcoverLink.ProgressSyncOverride .HardcoverLink.ProgressSync}}Override for this book.{{else}}Following the default.{{end}} The <a href="/hardcover#sync">Hardcover default</a> is {{if .HardcoverProgressDefault}}on{{else}}off{{end}}.</small></p>
         <button class="button small">Save sync setting</button>
+        <button class="button small" name="use_default" value="1">Use default</button>
       </form>
       <form method="post" action="/books/{{.Book.ID}}/hardcover/progress/pull">
         {{template "fields" .}}
@@ -251,6 +252,7 @@
       </form>
       <p class="muted"><small>Sending needs an open read on Hardcover. Pulling always shows a preview.</small></p>
     </div>
+    {{if eq .Book.Status "reading"}}
     <div class="hc-book-action">
       <h3>Reading dates</h3>
       <p>{{with .Book.StartedAt}}Started here on {{.}}.{{else}}No start date recorded here.{{end}} Preview both apps’ dates before choosing which to keep.</p>
